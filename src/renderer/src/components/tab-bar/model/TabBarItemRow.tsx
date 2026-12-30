@@ -1,5 +1,5 @@
 import { memo, useContext } from 'react'
-import { BotTileContext } from '@/components/bots/tiling/BotTileContext'
+import { BotTileContext } from '@/components/tab-group/bot-tiling/BotTileContext'
 import { shallow } from '@/store/shallow'
 import type { GitFileStatus } from '../../../../../shared/git/status/git-status-types'
 import type { OpenFile } from '../../../store/slices/editor/types/open-file'

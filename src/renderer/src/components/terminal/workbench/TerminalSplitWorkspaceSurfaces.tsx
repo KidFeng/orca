@@ -5,9 +5,9 @@ import { WorktreeSplitSurface } from './TerminalWorktreeSplitSurface'
 import { selectParkedEquivalentMountTabIds } from '../workspace-mounting/startup-terminal-tab-hold'
 import { hasPendingBackgroundMounts } from '@/store/terminals/mounting/activation-deferred-tab-admission'
 import type { TerminalController } from './use-terminal-controller'
-import { useVisibleBotTiling } from '../../bots/tiling/bot-tiling'
-import { BotTileProvider } from '../../bots/tiling/BotTileContext'
-import { BotTileLayout } from '../../bots/tiling/BotTileLayout'
+import { useVisibleBotTiling } from '@/components/bots/tiling/bot-tiling'
+import { BotTileProvider } from '@/components/tab-group/bot-tiling/BotTileContext'
+import { BotTileLayout } from '@/components/tab-group/bot-tiling/BotTileLayout'
 
 export function TerminalSplitWorkspaceSurfaces({
   controller

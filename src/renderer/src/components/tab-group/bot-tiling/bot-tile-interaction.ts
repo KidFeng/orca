@@ -15,7 +15,7 @@ import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
 import { useAppStore } from '@/store'
 import type { BotTile } from './BotTileContext'
 import { beginBotTileDrag } from './bot-tile-drag'
-import { equalizeBotTiles, focusBotTile, toggleBotTile } from './bot-tiling'
+import { equalizeBotTiles, focusBotTile, toggleBotTile } from '@/components/bots/tiling/bot-tiling'
 
 export function useBotTileHandlers(
   tile: BotTile | null

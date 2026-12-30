@@ -1,4 +1,4 @@
-import { useMemo, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useMemo, useSyncExternalStore } from 'react'
 import type { Bot } from '#shared/bot-types'
 import { createListenerSet } from '#shared/collections/listener-set'
 import { blocksFolderWorkspaceActivation } from '#shared/folder-workspaces/folder-workspace-path-status'
@@ -29,28 +29,54 @@ import { useShallow } from '@/store/shallow'
 import {
   botLandingSplit,
   botTileGrid,
+  botTileSourcePath,
   equalizeBotLayout,
   MAX_BOT_TILES,
   swapBotTilePositions
 } from './bot-tile-layout'
+import {
+  readBotTileMemory,
+  saveBotTileMemory,
+  type BotTileMemory,
+  type BotTilePlan
+} from './bot-tile-storage'
 
-export type BotTiling = {
+export type VisibleBotTiling = {
   layout: TabGroupLayoutNode
+  sourceLayout: TabGroupLayoutNode
   bots: ReadonlyMap<string, Bot>
   expanded: boolean
 }
-export type VisibleBotTiling = BotTiling & { sourceLayout: TabGroupLayoutNode }
 
 const changes = createListenerSet()
-let current: BotTiling | null = null
+let memory: BotTileMemory = { active: null, presets: new Map() }
+let loaded = false
 
-function setTiling(next: BotTiling | null): void {
-  current = next
+function loadTiling(): void {
+  if (!loaded) {
+    loaded = true
+    memory = readBotTileMemory()
+    changes.notify()
+  }
+}
+
+function setTiling(active: BotTileMemory['active']): void {
+  loadTiling()
+  const changed = active?.layout !== memory.active?.layout
+  const presets =
+    changed && active
+      ? new Map(memory.presets).set(active.refs.size, { layout: active.layout, refs: active.refs })
+      : memory.presets
+  memory = { active, presets }
+  if (changed) {
+    saveBotTileMemory(memory)
+  }
   changes.notify()
 }
 
-export function useBotTiling(): BotTiling | null {
-  return useSyncExternalStore(changes.subscribe, () => current)
+export function useBotTiling(): BotTileMemory {
+  useLayoutEffect(loadTiling, [])
+  return useSyncExternalStore(changes.subscribe, () => memory)
 }
 
 export const botWorkspaceId = (bot: Bot): string => folderWorkspaceKey(bot.folderWorkspaceId)
@@ -85,28 +111,33 @@ export function useTileableBots(candidates: readonly Bot[]): readonly Bot[] {
 }
 
 export function useVisibleBotTiling(activeId: string | null): VisibleBotTiling | null {
-  const tiling = useBotTiling()
-  const enabled = useBotsEnabled() && !!activeId && !!tiling?.bots.has(activeId)
+  const { active: tiling } = useBotTiling()
+  const enabled = useBotsEnabled() && !!activeId && !!tiling?.refs.has(activeId)
   const roster = useBots(enabled, 'roster')
+  const refs = tiling?.refs
   const members = useOwnedBots(
     useMemo(
       () =>
-        enabled && tiling
-          ? roster.filter((bot) => {
-              const saved = tiling.bots.get(botWorkspaceId(bot))
-              return saved && botRefKey(saved) === botRefKey(bot)
-            })
+        enabled && refs
+          ? roster.filter((bot) => refs.get(botWorkspaceId(bot)) === botRefKey(bot))
           : NONE,
-      [enabled, roster, tiling]
+      [enabled, roster, refs]
     )
   )
+  useLayoutEffect(() => {
+    if (members.length >= 2 && members.some((bot) => botWorkspaceId(bot) === activeId)) {
+      for (const bot of members) {
+        appStoreActions.ensureWorktreeRootGroup(botWorkspaceId(bot))
+      }
+    }
+  }, [activeId, members])
   const visible = useMemo(() => {
     if (!tiling || members.length < 2) {
       return null
     }
     const bots = new Map(members.map((bot) => [botWorkspaceId(bot), bot]))
     let layout = tiling.layout
-    for (const id of tiling.bots.keys()) {
+    for (const id of tiling.refs.keys()) {
       if (!bots.has(id)) {
         layout = removeGroupLayoutLeaf(layout, id)!
       }
@@ -144,25 +175,52 @@ export function focusBotTile(bot: Bot): boolean {
   return useAppStore.getState().activeWorktreeId === botWorkspaceId(bot) || openBotHome(bot)
 }
 
-export function tileBots(candidates: readonly Bot[], count: number): boolean {
+function layoutForBots(
+  preset: BotTilePlan | undefined,
+  bots: ReadonlyMap<string, Bot>
+): TabGroupLayoutNode {
+  if (!preset) {
+    return botTileGrid([...bots.keys()])
+  }
+  let layout = preset.layout
+  const added = [...bots.keys()].filter((id) => !preset.refs.has(id))
+  for (const id of preset.refs.keys()) {
+    if (!bots.has(id)) {
+      layout = replaceLeaf(layout, id, { type: 'leaf', groupId: added.shift()! })
+    }
+  }
+  return layout
+}
+
+export function tileBots(candidates: readonly Bot[], count: number, selected = false): boolean {
   if (count < 2 || count > MAX_BOT_TILES) {
     return false
   }
+  loadTiling()
+  const preset = selected ? undefined : memory.presets.get(count)
   const activeId = useAppStore.getState().activeWorktreeId
   const bots = new Map<string, Bot>()
   const active = candidates.find((bot) => botWorkspaceId(bot) === activeId)
+  if (preset) {
+    for (const bot of candidates) {
+      const id = botWorkspaceId(bot)
+      if (preset.refs.get(id) === botRefKey(bot) && canOpen(bot)) {
+        bots.set(id, bot)
+      }
+    }
+  }
   for (const bot of candidates) {
     if (bots.size === count) {
       break
     }
-    if (canOpen(bot)) {
+    if (!bots.has(botWorkspaceId(bot)) && canOpen(bot)) {
       bots.set(botWorkspaceId(bot), bot)
     }
   }
   if (bots.size !== count) {
     return false
   }
-  if (active && !bots.has(botWorkspaceId(active)) && canOpen(active)) {
+  if (!preset && active && !bots.has(botWorkspaceId(active)) && canOpen(active)) {
     bots.delete([...bots.keys()][count - 1]!)
     bots.set(botWorkspaceId(active), active)
   }
@@ -173,7 +231,8 @@ export function tileBots(candidates: readonly Bot[], count: number): boolean {
   for (const id of bots.keys()) {
     appStoreActions.ensureWorktreeRootGroup(id)
   }
-  setTiling({ bots, layout: botTileGrid([...bots.keys()]), expanded: false })
+  const refs = new Map(Array.from(bots, ([id, bot]) => [id, botRefKey(bot)] as const))
+  setTiling({ refs, layout: layoutForBots(preset, bots), expanded: false })
   return true
 }
 
@@ -181,18 +240,20 @@ export function splitBotTile(
   source: Bot,
   groupId: string,
   next: Bot,
-  tiling: BotTiling | null
+  tiling: VisibleBotTiling | null
 ): void {
   const id = botWorkspaceId(source)
   const nextId = botWorkspaceId(next)
   const state = useAppStore.getState()
   const landing = botLandingSplit(state.layoutByWorktree[id], groupId)
-  const bots = new Map(tiling?.bots ?? [[id, source]])
+  const previous = tiling ? memory.active : null
+  const refs = new Map(previous?.refs ?? [[id, botRefKey(source)]])
   if (
+    previous?.layout !== tiling?.sourceLayout ||
     !landing ||
     state.splitLandingGroupIds[groupId] !== id ||
-    bots.size >= MAX_BOT_TILES ||
-    bots.has(nextId) ||
+    refs.size >= MAX_BOT_TILES ||
+    refs.has(nextId) ||
     !canOpen(source) ||
     !canOpen(next) ||
     !appStoreActions.closeEmptyGroup(id, groupId)
@@ -200,12 +261,12 @@ export function splitBotTile(
     return
   }
   appStoreActions.ensureWorktreeRootGroup(nextId)
-  bots.set(nextId, next)
+  refs.set(nextId, botRefKey(next))
   const split = buildSplitNode(id, nextId, landing.direction, 'second')
   const branch = { ...split, ratio: landing.ratio }
   setTiling({
-    bots,
-    layout: tiling ? replaceLeaf(tiling.layout, id, branch) : branch,
+    refs,
+    layout: previous ? replaceLeaf(previous.layout, id, branch) : branch,
     expanded: false
   })
   focusBotTile(next)
@@ -215,13 +276,15 @@ export function endBotTiling(): void {
   setTiling(null)
 }
 
-export function toggleBotTile(tiling: BotTiling, bot: Bot): void {
-  if (focusBotTile(bot)) {
-    setTiling({ bots: tiling.bots, layout: tiling.layout, expanded: !tiling.expanded })
+export function toggleBotTile(tiling: VisibleBotTiling, bot: Bot): void {
+  const current = memory.active
+  if (current?.layout === tiling.sourceLayout && focusBotTile(bot)) {
+    setTiling({ ...current, expanded: !tiling.expanded })
   }
 }
 
 export function swapBotTiles(tiling: VisibleBotTiling, from: string, to: string): void {
+  const current = memory.active
   if (
     current?.layout !== tiling.sourceLayout ||
     current.expanded ||
@@ -235,24 +298,24 @@ export function swapBotTiles(tiling: VisibleBotTiling, from: string, to: string)
 }
 
 export function replaceBotTile(tiling: VisibleBotTiling, from: string, next: Bot): boolean {
-  const previous = current
+  const previous = memory.active
   const to = botWorkspaceId(next)
   if (
     previous?.layout !== tiling.sourceLayout ||
     previous.expanded !== tiling.expanded ||
     !tiling.bots.has(from) ||
-    previous.bots.has(to) ||
+    previous.refs.has(to) ||
     !canOpen(next) ||
     !openBotHome(next)
   ) {
     return false
   }
   appStoreActions.ensureWorktreeRootGroup(to)
-  const bots = new Map(previous.bots)
-  bots.delete(from)
-  bots.set(to, next)
+  const refs = new Map(previous.refs)
+  refs.delete(from)
+  refs.set(to, botRefKey(next))
   setTiling({
-    bots,
+    refs,
     layout: replaceLeaf(previous.layout, from, { type: 'leaf', groupId: to }),
     expanded: previous.expanded
   })
@@ -260,27 +323,33 @@ export function replaceBotTile(tiling: VisibleBotTiling, from: string, next: Bot
 }
 
 export function resizeBotTiles(tiling: VisibleBotTiling, path: string[], ratio: number): void {
+  const current = memory.active
   if (current?.layout === tiling.sourceLayout && !current.expanded) {
+    const sourcePath =
+      tiling.layout === current.layout ? path : botTileSourcePath(current.layout, tiling.bots, path)
     setTiling({
-      bots: tiling.bots,
-      layout: updateSplitRatio(tiling.layout, path, ratio),
-      expanded: false
+      ...current,
+      layout: updateSplitRatio(current.layout, sourcePath, ratio)
     })
   }
 }
 
-export function equalizeBotTiles(tiling: BotTiling): void {
-  setTiling({ bots: tiling.bots, layout: equalizeBotLayout(tiling.layout), expanded: false })
+export function equalizeBotTiles(tiling: VisibleBotTiling): void {
+  const current = memory.active
+  if (current?.layout === tiling.sourceLayout) {
+    setTiling({ ...current, layout: equalizeBotLayout(current.layout), expanded: false })
+  }
 }
 
-export function removeBotTile(tiling: BotTiling, id: string): void {
+export function removeBotTile(tiling: VisibleBotTiling, id: string): void {
+  const current = memory.active
   const successor = findClosedGroupSuccessorId(tiling.layout, id)
   const next = successor && tiling.bots.get(successor)
-  if (!next || !focusBotTile(next)) {
+  if (current?.layout !== tiling.sourceLayout || !next || !focusBotTile(next)) {
     return
   }
-  const bots = new Map(tiling.bots)
-  bots.delete(id)
-  const layout = removeGroupLayoutLeaf(tiling.layout, id)
-  setTiling(layout && bots.size > 1 ? { layout, bots, expanded: false } : null)
+  const refs = new Map(current.refs)
+  refs.delete(id)
+  const layout = removeGroupLayoutLeaf(current.layout, id)
+  setTiling(layout && refs.size > 1 ? { layout, refs, expanded: false } : null)
 }

@@ -1,6 +1,6 @@
 import { useCallback, useContext } from 'react'
-import { BotTileContext } from '@/components/bots/tiling/BotTileContext'
-import { BotTileControls } from '@/components/bots/tiling/BotTileControls'
+import { BotTileContext } from '@/components/tab-group/bot-tiling/BotTileContext'
+import { BotTileControls } from '@/components/tab-group/bot-tiling/BotTileControls'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { CollapsedSidebarHeaderSpacer } from '@/app-shell/chrome/CollapsedSidebarHeaderSpacer'
 import TabBar from '../../tab-bar/TabBar'

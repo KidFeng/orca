@@ -16,9 +16,9 @@ import { useHasUnparkedEditorSlot } from './unparked-editor-slot-presence'
 import { useIsQuickCommandEditorOpen } from '../../tab-bar/quick-commands/quick-command-editor-presence'
 import { WorkspacePaneOverlayLayers } from './WorkspacePaneOverlayLayers'
 import type { TerminalPrewarmStage } from '../worktree-prewarm/terminal-worktree-prewarm'
-import { BotTileContext } from '../../bots/tiling/BotTileContext'
-import { useBotTilePosition } from '../../bots/tiling/BotTileLayout'
-import { useBotTileHandlers } from '../../bots/tiling/bot-tile-interaction'
+import { BotTileContext } from '@/components/tab-group/bot-tiling/BotTileContext'
+import { useBotTilePosition } from '@/components/tab-group/bot-tiling/BotTileLayout'
+import { useBotTileHandlers } from '@/components/tab-group/bot-tiling/bot-tile-interaction'
 
 export const WorktreeSplitSurface = React.memo(function WorktreeSplitSurface({
   worktreeId,

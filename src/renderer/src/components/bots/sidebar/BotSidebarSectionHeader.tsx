@@ -126,7 +126,7 @@ export function BotSidebarSectionHeader({
                 showSearch={showSearch}
               />
             ) : null}
-            <BotTilingMenu entries={tileEntries} onOpened={onOpenBot} />
+            <BotTilingMenu entries={tileEntries} savedEntries={savedEntries} onOpened={onOpenBot} />
             <BotSidebarNewMenu
               open={newMenuOpen}
               onOpenChange={onNewMenuOpenChange}

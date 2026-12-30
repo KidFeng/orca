@@ -8,7 +8,7 @@ import {
   useLayoutEffect,
   useMemo
 } from 'react'
-import { BotTileContext } from '@/components/bots/tiling/BotTileContext'
+import { BotTileContext } from '@/components/tab-group/bot-tiling/BotTileContext'
 import { useShallow } from '@/store/shallow'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { NativeChatView } from '@/components/native-chat/lazy-native-chat-view'

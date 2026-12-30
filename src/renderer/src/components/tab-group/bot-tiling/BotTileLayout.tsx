@@ -6,7 +6,7 @@ import {
   subscribeTabGroupBodyRect
 } from '@/components/tab-group/retained-pane/tab-group-body-geometry'
 import { ResizeHandle } from '@/components/pane-resize/PaneSplitResizeHandle'
-import { resizeBotTiles, type VisibleBotTiling } from './bot-tiling'
+import { resizeBotTiles, type VisibleBotTiling } from '@/components/bots/tiling/bot-tiling'
 import { BotTileContext } from './BotTileContext'
 import './bot-tiles.css'
 

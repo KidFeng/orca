@@ -18,11 +18,16 @@ import { landingQueryMatches } from '@/components/tab-group/landing/split-pane-l
 import { useTranslate } from '@/i18n/use-translate'
 import { useBots } from '@/lib/bot-catalog'
 import { botRefKey } from '@/lib/bot-hosts'
-import { BotAvatar } from '../avatars/BotAvatar'
-import { BotMentionHostBadge } from '../hosts/BotMentionHostBadge'
-import { useBotHostLabels } from '../hosts/use-bot-host-label'
+import { BotAvatar } from '@/components/bots/avatars/BotAvatar'
+import { BotMentionHostBadge } from '@/components/bots/hosts/BotMentionHostBadge'
+import { useBotHostLabels } from '@/components/bots/hosts/use-bot-host-label'
 import type { BotTile } from './BotTileContext'
-import { botWorkspaceId, replaceBotTile, swapBotTiles, useTileableBots } from './bot-tiling'
+import {
+  botWorkspaceId,
+  replaceBotTile,
+  swapBotTiles,
+  useTileableBots
+} from '@/components/bots/tiling/bot-tiling'
 
 function BotTileChoices({
   tile: { bot, tiling },
@@ -121,7 +126,7 @@ export function BotTilePicker({ tile }: { tile: BotTile }): React.JSX.Element {
               type="button"
               variant="ghost-muted"
               size="icon-xs"
-              className={`titlebar-no-drag my-auto shrink-0 ${expanded ? '' : 'w-5 touch-none cursor-grab active:cursor-grabbing'}`}
+              className={expanded ? undefined : 'w-5 touch-none cursor-grab active:cursor-grabbing'}
               aria-label={label}
               data-bot-tile-grip={expanded ? undefined : ''}
               data-bot-tile-replace={expanded ? '' : undefined}

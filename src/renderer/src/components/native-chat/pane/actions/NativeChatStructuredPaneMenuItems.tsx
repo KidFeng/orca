@@ -11,7 +11,7 @@ import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { NativeChatProviderSessionIdMenuItem } from './NativeChatProviderSessionIdMenuItem'
 import { NativeChatCopyOrcaSessionIdMenuItem } from './NativeChatCopyOrcaSessionIdMenuItem'
 import { useStructuredChatPaneActions } from './use-structured-chat-pane-actions'
-import { BotTileChatMenuItems } from '@/components/bots/tiling/BotTileControls'
+import { BotTileChatMenuItems } from '@/components/tab-group/bot-tiling/BotTileControls'
 import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 
 export function NativeChatStructuredPaneMenuItems({

@@ -21,7 +21,7 @@ import {
   equalizeBotTiles,
   removeBotTile,
   toggleBotTile
-} from './bot-tiling'
+} from '@/components/bots/tiling/bot-tiling'
 
 function useExpandLabel(expanded: boolean): string {
   const t = useTranslate()
@@ -36,7 +36,7 @@ export function BotTileControls({ tile }: { tile: BotTile }): React.JSX.Element 
   const [shortcut] = useShortcutKeyComboDetails('terminal.expandPane')
   const Icon = tiling.expanded ? Minimize2 : Maximize2
   return (
-    <>
+    <div className="titlebar-no-drag flex shrink-0 items-center">
       <BotTilePicker tile={tile} />
       <Tooltip>
         <TooltipTrigger asChild>
@@ -44,7 +44,6 @@ export function BotTileControls({ tile }: { tile: BotTile }): React.JSX.Element 
             type="button"
             variant="ghost-muted"
             size="icon-xs"
-            className="titlebar-no-drag my-auto shrink-0"
             aria-label={label}
             data-bot-tile-expand=""
             onClick={() => toggleBotTile(tiling, bot)}
@@ -59,7 +58,7 @@ export function BotTileControls({ tile }: { tile: BotTile }): React.JSX.Element 
           </span>
         </TooltipContent>
       </Tooltip>
-    </>
+    </div>
   )
 }
 

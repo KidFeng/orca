@@ -9,10 +9,10 @@ import { useBots } from '@/lib/bot-catalog'
 import { botRefKey } from '@/lib/bot-hosts'
 import { useWorkspaceAgent } from '@/lib/bots/workspaces/bot-workspace'
 import { useAppStoreEntry } from '@/store/use-app-store-keys'
-import { BotAvatar } from '../avatars/BotAvatar'
-import { botLandingSplit, MAX_BOT_TILES } from './bot-tile-layout'
+import { BotAvatar } from '@/components/bots/avatars/BotAvatar'
+import { botLandingSplit, MAX_BOT_TILES } from '@/components/bots/tiling/bot-tile-layout'
 import { BotTileContext } from './BotTileContext'
-import { botWorkspaceId, splitBotTile, useTileableBots } from './bot-tiling'
+import { botWorkspaceId, splitBotTile, useTileableBots } from '@/components/bots/tiling/bot-tiling'
 
 type BotSplitChoiceProps = {
   worktreeId: string

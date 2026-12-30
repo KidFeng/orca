@@ -1,5 +1,5 @@
 import { memo, useCallback, useContext, useLayoutEffect, useMemo } from 'react'
-import { BotTileContext } from '@/components/bots/tiling/BotTileContext'
+import { BotTileContext } from '@/components/tab-group/bot-tiling/BotTileContext'
 import { createWorktreePanePrewarm } from '@/lib/pane-manager/terminal-rendering/pane-webgl-prewarm'
 import { useShallow } from '@/store/shallow'
 import type { Tab, TabGroup } from '../../../../../shared/workspace-layout/tab-groups/tab-types'

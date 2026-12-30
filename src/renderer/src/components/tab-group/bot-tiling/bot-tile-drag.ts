@@ -3,7 +3,7 @@ import { acquireWebviewsDragPassthrough } from '@/lib/browser/guest/webview-drag
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 import { TAB_DRAG_ACTIVATION_DISTANCE_PX } from '@/components/tab-group/drag/useTabDragSplit'
 import type { BotTile } from './BotTileContext'
-import { botWorkspaceId, swapBotTiles } from './bot-tiling'
+import { botWorkspaceId, swapBotTiles } from '@/components/bots/tiling/bot-tiling'
 
 export function beginBotTileDrag(
   event: ReactPointerEvent<HTMLDivElement>,

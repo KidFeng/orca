@@ -2,6 +2,7 @@ import type {
   TabGroupLayoutNode,
   TabGroupSplitDirection
 } from '#shared/workspace-layout/tab-groups/tab-types'
+import { translate } from '@/i18n/i18n'
 
 export const MAX_BOT_TILES = 12
 
@@ -34,6 +35,28 @@ export function swapBotTilePositions(
   const first = swapBotTilePositions(node.first, from, to)
   const second = swapBotTilePositions(node.second, from, to)
   return first === node.first && second === node.second ? node : { ...node, first, second }
+}
+
+/** A missing host can temporarily collapse a branch. Resize its visible descendants in the full tree. */
+export function botTileSourcePath(
+  root: TabGroupLayoutNode,
+  visible: ReadonlyMap<string, unknown>,
+  path: string[]
+): string[] {
+  const present = (node: TabGroupLayoutNode): boolean =>
+    node.type === 'leaf' ? visible.has(node.groupId) : present(node.first) || present(node.second)
+  const result: string[] = []
+  let node = root
+  let index = 0
+  while (node.type === 'split') {
+    const side = !present(node.first) ? 'second' : !present(node.second) ? 'first' : path[index++]
+    if (side !== 'first' && side !== 'second') {
+      break
+    }
+    result.push(side)
+    node = node[side]
+  }
+  return result
 }
 
 /** A perpendicular split occupies one slot along its parent's axis. */
@@ -78,8 +101,12 @@ function joinTiles(
 
 /** The same split tree as a project, with a whole Bot workspace at each leaf. */
 export function botTileGrid(ids: readonly string[]): TabGroupLayoutNode {
-  if (ids.length < 1 || ids.length > MAX_BOT_TILES) {
-    throw new RangeError('Invalid bot tile count')
+  if (ids.length < 2 || ids.length > MAX_BOT_TILES) {
+    throw new RangeError(
+      translate('bots.tiling.invalidCount', 'Select between 2 and {{max}} bots to tile.', {
+        max: MAX_BOT_TILES
+      })
+    )
   }
   const rows = Math.ceil(ids.length / Math.ceil(Math.sqrt(ids.length)))
   const rowNodes: TabGroupLayoutNode[] = []

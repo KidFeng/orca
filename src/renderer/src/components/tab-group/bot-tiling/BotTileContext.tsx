@@ -5,7 +5,7 @@ import {
   resolveTabGroupEdgesById,
   type TabGroupEdgeTouch
 } from '@/components/tab-group/panel/tab-group-frame'
-import type { VisibleBotTiling } from './bot-tiling'
+import type { VisibleBotTiling } from '@/components/bots/tiling/bot-tiling'
 
 export type BotTile = {
   bot: Bot

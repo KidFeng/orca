@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
+import { botRefKey } from '@/lib/bot-hosts'
 import type { BotSidebarSelectionEntry } from '../sidebar/ordering/use-bot-sidebar-selection'
 import { MAX_BOT_TILES } from './bot-tile-layout'
 import { endBotTiling, tileBots, useBotTiling, useTileableBots } from './bot-tiling'
@@ -23,8 +24,8 @@ function useTileChoices(entries: readonly BotSidebarSelectionEntry[]) {
     [entries]
   )
   const bots = useTileableBots(candidates)
-  const open = (count: number, onOpened?: () => void): void => {
-    if (tileBots(bots, count)) {
+  const open = (count: number, onOpened?: () => void, selected = false): void => {
+    if (tileBots(bots, count, selected)) {
       onOpened?.()
     } else {
       toast.error(
@@ -48,7 +49,7 @@ export function TileSelectedBots({
     return null
   }
   return (
-    <ContextMenuItem onSelect={() => open(bots.length, onOpened)}>
+    <ContextMenuItem onSelect={() => open(bots.length, onOpened, true)}>
       <LayoutGrid />
       {t('bots.tiling.selected', 'Tile selected bots')}
     </ContextMenuItem>
@@ -57,22 +58,36 @@ export function TileSelectedBots({
 
 export function BotTilingMenu({
   entries,
+  savedEntries,
   onOpened
 }: {
   entries: readonly BotSidebarSelectionEntry[]
+  savedEntries: readonly BotSidebarSelectionEntry[]
   onOpened: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const { bots, open } = useTileChoices(entries)
-  const tiling = useBotTiling()
+  const { active: tiling, presets } = useBotTiling()
+  const choices = useMemo(() => {
+    if (!presets.size || entries.length === savedEntries.length) {
+      return entries
+    }
+    // Folding a folder must not replace bots in a saved layout.
+    const remembered = new Set([...presets.values()].flatMap((plan) => [...plan.refs.values()]))
+    const listed = new Set(entries.map((entry) => entry.id))
+    const hidden = savedEntries.filter(
+      (entry) =>
+        entry.kind === 'bot' && !listed.has(entry.id) && remembered.has(botRefKey(entry.bot))
+    )
+    return [...entries, ...hidden]
+  }, [entries, savedEntries, presets])
+  const { bots, open } = useTileChoices(choices)
   if (!tiling && bots.length < 2) {
     return null
   }
   const title = t('bots.tiling.title', 'Tile bots')
-  const sizes = [2, 4, 6, 9, MAX_BOT_TILES].filter((size) => size <= bots.length)
-  if (bots.length > 1 && bots.length < MAX_BOT_TILES && !sizes.includes(bots.length)) {
-    sizes.push(bots.length)
-  }
+  const sizes = [...new Set([2, 4, 6, 9, MAX_BOT_TILES, bots.length, ...presets.keys()])]
+    .filter((size) => size >= 2 && size <= bots.length && size <= MAX_BOT_TILES)
+    .sort((a, b) => a - b)
   return (
     <DropdownMenu>
       <Tooltip>
@@ -102,7 +117,11 @@ export function BotTilingMenu({
             <DropdownMenuItem key={count} onSelect={() => open(count, onOpened)}>
               <Grid2X2 />
               {t('bots.tiling.count', 'Tile {{count}} bots', { count })}
-              {columns * rows === count ? (
+              {presets.has(count) ? (
+                <span className="ml-auto pl-4 text-xs text-muted-foreground">
+                  {t('bots.tiling.previous', 'Last layout')}
+                </span>
+              ) : columns * rows === count ? (
                 <span className="ml-auto pl-4 text-xs tabular-nums text-muted-foreground">
                   {columns} × {rows}
                 </span>
