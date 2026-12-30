@@ -1,4 +1,5 @@
-import { memo } from 'react'
+import { memo, useContext } from 'react'
+import { BotTileContext } from '@/components/bots/tiling/BotTileContext'
 import { shallow } from '@/store/shallow'
 import type { GitFileStatus } from '../../../../../shared/git/status/git-status-types'
 import type { OpenFile } from '../../../store/slices/editor/types/open-file'
@@ -129,12 +130,13 @@ function TabBarItemRow({
         ? botSharePersonName(bot, teammateOf.accountId)
         : null
   const sharedBot = useIsSharedBotHost(bot?.hostId)
+  const tile = useContext(BotTileContext)
   // Only the viewer's own Home is retitled here; a teammate's comes titled from the host's records.
   const { chatNaming, conversationName, namingFailure, preWork } = useStructuredChatTabPresentation(
     chatTabItem,
     liveTabLabel,
     isBotChat,
-    ownHome ? t('bots.tabs.homeTitle', 'Home') : undefined,
+    ownHome ? (tile && bot ? bot.name : t('bots.tabs.homeTitle', 'Home')) : undefined,
     legacyOwner
   )
   const chatLabel = preWork?.label ?? liveTabLabel

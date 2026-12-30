@@ -1,4 +1,6 @@
-import { useCallback } from 'react'
+import { useCallback, useContext } from 'react'
+import { BotTileContext } from '@/components/bots/tiling/BotTileContext'
+import { BotTileControls } from '@/components/bots/tiling/BotTileControls'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { CollapsedSidebarHeaderSpacer } from '@/app-shell/chrome/CollapsedSidebarHeaderSpacer'
 import TabBar from '../../tab-bar/TabBar'
@@ -58,7 +60,10 @@ export function TabGroupHeaderStrip({
 }: TabGroupHeaderStripProps): React.JSX.Element {
   const rightSidebarOpen = useAppStoreKey('rightSidebarOpen')
   const sidebarOpen = useAppStoreKey('sidebarOpen')
-  const reserveRightTitlebarSpace = reserveClosedExplorerToggleSpace && !rightSidebarOpen
+  const tile = useContext(BotTileContext)
+  const top = isTopEdge && (!tile || tile.edges.top)
+  const reserveRightTitlebarSpace =
+    reserveClosedExplorerToggleSpace && !rightSidebarOpen && (!tile || (top && tile.edges.right))
   const model = useTabGroupWorkspaceModel({ groupId, worktreeId })
   const {
     activeTab,
@@ -94,15 +99,17 @@ export function TabGroupHeaderStrip({
 
   return (
     <div
-      className={`flex shrink-0 items-stretch border-b border-sidebar-border ${isTopEdge ? 'h-(--app-header-height)' : 'h-(--split-tab-strip-height)'}`}
+      className={`flex shrink-0 items-stretch border-b border-sidebar-border ${top ? 'h-(--app-header-height)' : 'h-(--split-tab-strip-height)'}`}
       data-tab-group-strip-id={groupId}
-      data-shell-top-strip={isShellTopStrip ? '' : undefined}
+      data-shell-top-strip={isShellTopStrip && top ? '' : undefined}
       data-worktree-id={worktreeId}
       onPointerDownCapture={holdTabStripPointerGesture}
     >
       {/* Why: app regions apply in DOM order, ignoring z-index, so the floating header's drag area and no-drag
           buttons only survive when this strip's drag surface starts after the spacer. */}
-      {reserveCollapsedSidebarHeaderSpace && !sidebarOpen ? <CollapsedSidebarHeaderSpacer /> : null}
+      {reserveCollapsedSidebarHeaderSpace && !sidebarOpen && (!tile || (top && tile.edges.left)) ? (
+        <CollapsedSidebarHeaderSpacer />
+      ) : null}
       {leading}
       <div
         className="flex min-w-0 flex-1 items-stretch overflow-hidden pr-1"
@@ -121,7 +128,7 @@ export function TabGroupHeaderStrip({
                     : null
               }
               groupId={groupId}
-              isFocused={hasSplitGroups && isFocused}
+              isFocused={(hasSplitGroups || !!tile) && isFocused}
               onCloseSplitPane={hasSplitGroups ? commands.closeGroup : undefined}
               worktreeId={worktreeId}
               expandedPaneByTabId={model.expandedPaneByTabId}
@@ -230,6 +237,7 @@ export function TabGroupHeaderStrip({
             onCloseGroup={commands.closeGroup}
           />
         </div>
+        {tile && reserveClosedExplorerToggleSpace ? <BotTileControls tile={tile} /> : null}
         {/* Why: this no-drag spacer keeps right-sidebar or host window controls clickable. */}
         {reservedRightWidth !== undefined ? (
           <div

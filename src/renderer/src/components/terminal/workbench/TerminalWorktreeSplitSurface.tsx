@@ -16,6 +16,9 @@ import { useHasUnparkedEditorSlot } from './unparked-editor-slot-presence'
 import { useIsQuickCommandEditorOpen } from '../../tab-bar/quick-commands/quick-command-editor-presence'
 import { WorkspacePaneOverlayLayers } from './WorkspacePaneOverlayLayers'
 import type { TerminalPrewarmStage } from '../worktree-prewarm/terminal-worktree-prewarm'
+import { BotTileContext } from '../../bots/tiling/BotTileContext'
+import { useBotTilePosition } from '../../bots/tiling/BotTileLayout'
+import { useBotTileHandlers } from '../../bots/tiling/bot-tile-interaction'
 
 export const WorktreeSplitSurface = React.memo(function WorktreeSplitSurface({
   worktreeId,
@@ -49,6 +52,10 @@ export const WorktreeSplitSurface = React.memo(function WorktreeSplitSurface({
   activationDeferredMountTabIds: ReadonlySet<string> | null
 }): React.JSX.Element {
   const browserPageIds = useWorktreeBrowserPageIds(worktreeId)
+  const tile = React.useContext(BotTileContext)
+  const tileHandlers = useBotTileHandlers(tile)
+  const positionTile = useBotTilePosition(worktreeId)
+  const obscured = tile?.tiling.expanded && !tile.focused
   const needsBrowserGuestPaint = useBrowserGuestPaintRetention(browserPageIds)
   // Allowlist: only views drawn outside the layout (terminals restore from parking snapshots, chats stay mounted).
   // Keyed on membership, not the tab array: title updates replace the array but never a tab's content type.
@@ -71,15 +78,22 @@ export const WorktreeSplitSurface = React.memo(function WorktreeSplitSurface({
 
   return (
     <div
+      ref={positionTile}
+      {...tileHandlers}
       className={
-        isVisible
-          ? 'absolute inset-0 flex'
-          : shouldKeepPaintable
-            ? 'absolute inset-0 flex opacity-0 pointer-events-none'
-            : 'absolute inset-0 hidden'
+        obscured
+          ? 'absolute inset-0 flex invisible pointer-events-none'
+          : isVisible
+            ? 'absolute inset-0 flex'
+            : shouldKeepPaintable
+              ? 'absolute inset-0 flex opacity-0 pointer-events-none'
+              : 'absolute inset-0 hidden'
       }
-      inert={!isVisible}
-      aria-hidden={!isVisible}
+      inert={!isVisible || obscured}
+      aria-hidden={!isVisible || obscured}
+      data-bot-tile={tile ? (tile.focused ? 'focused' : 'unfocused') : undefined}
+      data-split-group={tile && !tile.tiling.expanded ? '' : undefined}
+      data-unfocused-split-group={tile && !tile.focused ? '' : undefined}
       data-workspace-surface-id={worktreeId}
     >
       {surfaceReleased ? null : (
@@ -108,7 +122,8 @@ export const WorktreeSplitSurface = React.memo(function WorktreeSplitSurface({
           needsBrowserGuestPaint
         })}
         mountEmulatorOverlay={isVisible || !hasPendingBackgroundMounts}
-        useWindowChatSurface
+        ownsNativeChatToggleShortcut={!tile || tile.focused}
+        useWindowChatSurface={!tile}
       />
     </div>
   )

@@ -25,6 +25,7 @@ import {
   getSimulatorTabForWorktree
 } from '@/lib/simulator/tabs/ensure-simulator-tab'
 import { useWorkspaceMemberReason } from '@/lib/bots/use-bot-member-limit'
+import { BotSplitChoices } from '@/components/bots/tiling/BotSplitChoices'
 import { useFileListWorktree } from '@/store/workspaces/selection/use-selected-worktree'
 import { useMeasuredWidth } from '@/components/right-sidebar/layout/right-sidebar-measured-width'
 import { Button } from '@/components/ui/button'
@@ -314,6 +315,14 @@ export function SplitPaneLanding({
                       </CommandItem>
                     ))}
                   </CommandGroup>
+                ) : null}
+                {closesWithTabShortcut ? (
+                  <BotSplitChoices
+                    worktreeId={worktreeId}
+                    groupId={groupId}
+                    query={query}
+                    onResultsChange={highlightFirstRow}
+                  />
                 ) : null}
                 {worktreePath ? (
                   <LandingFileResults

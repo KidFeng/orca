@@ -32083,6 +32083,22 @@
     }
   },
   "bots": {
+    "tiling": {
+      "title": "Tile bots",
+      "selected": "Tile selected bots",
+      "count": "Tile {{count}} bots",
+      "single": "Return to single view",
+      "restore": "Restore tiles",
+      "swap": "Swap position with",
+      "drag": "Drag to swap positions, or click to choose a bot",
+      "choose": "Replace or swap bots",
+      "replace": "Replace bot in this pane",
+      "search": "Search bots…",
+      "noMatch": "No matching bots",
+      "noOther": "No other bots available",
+      "remove": "Remove from tiles",
+      "unavailable": "Some bots are unavailable. Choose other bots and try again."
+    },
     "workIntro": {
       "eyebrow": "New in Bots",
       "title": "Bots’ worker agents are now optional",

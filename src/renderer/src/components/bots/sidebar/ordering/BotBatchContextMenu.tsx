@@ -29,6 +29,7 @@ import type { Bot } from '../../../../../../shared/bot-types'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { resolveBotBatchMenuPlan } from './bot-batch-menu-policy'
 import { BotBatchWindowMenuItems } from './BotBatchWindowMenuItems'
+import { TileSelectedBots } from '../../tiling/BotTilingMenu'
 import { botErrorMessage } from '../../core/bot-presentation'
 import type { BotSidebarSelectionEntry } from './use-bot-sidebar-selection'
 import { deleteConfirmedBot } from '../../core/use-delete-bot'
@@ -171,6 +172,7 @@ export function BotBatchContextMenuContent({
         {t('bots.items.selected', '{{count}} selected', { count: entries.length })}
       </ContextMenuLabel>
       <ContextMenuSeparator />
+      <TileSelectedBots entries={entries} onOpened={onClearSelection} />
       <BotBatchWindowMenuItems
         snapshot={snapshot}
         eligibleBotClaims={eligibleBotClaims}

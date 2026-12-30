@@ -10,6 +10,7 @@ import { BotsCollapseAllButton } from './BotsCollapseAllButton'
 import { BotSidebarHeaderTools } from './BotSidebarHeaderTools'
 import { FolderMenuContext } from '../folders/BotFolderMenu'
 import { BotSidebarNewMenu } from './BotSidebarNewMenu'
+import { BotTilingMenu } from '../tiling/BotTilingMenu'
 import type { useBotCollapseAll } from './use-bot-collapse-all'
 
 export function BotSidebarSectionHeader({
@@ -27,6 +28,7 @@ export function BotSidebarSectionHeader({
   onOpenBot,
   onRenameBot,
   hasEntries,
+  tileEntries,
   savedEntries,
   searchButtonRef,
   onToggleSearch,
@@ -52,6 +54,7 @@ export function BotSidebarSectionHeader({
   onOpenBot: () => void
   onRenameBot: (entryKey: string) => void
   hasEntries: boolean
+  tileEntries: readonly BotSidebarEntry<Bot, BotGroup, FolderWorkspace>[]
   savedEntries: readonly BotSidebarEntry<Bot, BotGroup, FolderWorkspace>[]
   searchButtonRef: React.RefObject<HTMLButtonElement | null>
   onToggleSearch: () => void
@@ -123,6 +126,7 @@ export function BotSidebarSectionHeader({
                 showSearch={showSearch}
               />
             ) : null}
+            <BotTilingMenu entries={tileEntries} onOpened={onOpenBot} />
             <BotSidebarNewMenu
               open={newMenuOpen}
               onOpenChange={onNewMenuOpenChange}

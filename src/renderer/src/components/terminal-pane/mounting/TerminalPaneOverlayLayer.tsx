@@ -1,4 +1,5 @@
-import { memo, useCallback, useLayoutEffect, useMemo } from 'react'
+import { memo, useCallback, useContext, useLayoutEffect, useMemo } from 'react'
+import { BotTileContext } from '@/components/bots/tiling/BotTileContext'
 import { createWorktreePanePrewarm } from '@/lib/pane-manager/terminal-rendering/pane-webgl-prewarm'
 import { useShallow } from '@/store/shallow'
 import type { Tab, TabGroup } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
@@ -70,6 +71,7 @@ const TerminalPaneOverlayLayer = memo(function TerminalPaneOverlayLayer({
   /** Grant global keyboard chords to one workspace even when another overlay workspace remains visible. */
   ownsNativeChatToggleShortcut?: boolean
 }): React.JSX.Element | null {
+  const focused = useContext(BotTileContext)?.focused ?? true
   const { terminalTabs, unifiedTabs, groups, activeGroupId } = useAppStoreFields(
     ['tabsByWorktree', 'unifiedTabsByWorktree', 'groupsByWorktree', 'activeGroupIdByWorktree'],
     useShallow((state) => {
@@ -217,7 +219,7 @@ const TerminalPaneOverlayLayer = memo(function TerminalPaneOverlayLayer({
         if (!worktreePath) {
           return null
         }
-        const isActive = Boolean(isVisible && assignment?.groupId === activeGroupId)
+        const isActive = Boolean(focused && isVisible && assignment?.groupId === activeGroupId)
         const activityTerminalPortal = findActivityTerminalPortal(activityTerminalPortals, {
           worktreeId,
           tabId: terminalTab.id

@@ -241,6 +241,7 @@ export function SidebarBotsSectionContent({
             onOpenBot={onOpenBot}
             onRenameBot={handleRenameEntry}
             hasEntries={hasEntries}
+            tileEntries={entries}
             savedEntries={savedEntries}
             searchButtonRef={search.buttonRef}
             onToggleSearch={search.toggleOpen}

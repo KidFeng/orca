@@ -1,0 +1,20 @@
+[data-bot-tile][data-split-group] :is([data-pinned-home-slot] [data-tab-id], [data-bot-home]) {
+  cursor: grab;
+  touch-action: none;
+}
+
+[data-bot-tile-dragging] {
+  cursor: grabbing;
+  opacity: 0.6;
+}
+
+[data-bot-tile-drop]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  border: 2px solid var(--chart-2);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--chart-2) 15%, transparent);
+}

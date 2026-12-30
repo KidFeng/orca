@@ -31980,6 +31980,22 @@
     }
   },
   "bots": {
+    "tiling": {
+      "title": "並排顯示 Bot 視窗",
+      "selected": "並排顯示所選 Bot",
+      "count": "並排顯示 {{count}} 個 Bot",
+      "single": "返回單一視窗",
+      "restore": "還原並排配置",
+      "swap": "與其他 Bot 交換位置",
+      "drag": "拖曳可交換位置，點按可替換 Bot",
+      "choose": "替換 Bot 或交換位置",
+      "replace": "替換此視窗的 Bot",
+      "search": "搜尋 Bot…",
+      "noMatch": "找不到符合的 Bot",
+      "noOther": "沒有其他可用的 Bot",
+      "remove": "從並排配置中移除",
+      "unavailable": "部分 Bot 暫時無法使用，請選取其他 Bot 後再試一次。"
+    },
     "workIntro": {
       "eyebrow": "Bots 新功能",
       "title": "Bots 現在可以不使用工作者代理程式",

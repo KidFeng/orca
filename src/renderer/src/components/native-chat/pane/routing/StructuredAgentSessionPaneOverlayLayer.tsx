@@ -1,4 +1,14 @@
-import { Activity, memo, Suspense, useCallback, useId, useLayoutEffect, useMemo } from 'react'
+import {
+  Activity,
+  memo,
+  Suspense,
+  useCallback,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useMemo
+} from 'react'
+import { BotTileContext } from '@/components/bots/tiling/BotTileContext'
 import { useShallow } from '@/store/shallow'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { NativeChatView } from '@/components/native-chat/lazy-native-chat-view'
@@ -159,6 +169,7 @@ const StructuredAgentSessionPaneOverlayLayer = memo(
     /** When true, window-level NativeChatSurfaceHost mounts structured chats; this layer only tracks closed tabs and rooms. */
     useWindowChatSurface?: boolean
   }): React.JSX.Element {
+    const focused = useContext(BotTileContext)?.focused ?? true
     const { unifiedTabs, groups, activeGroupId, preparingHandoff } = useAppStoreFields(
       [
         'unifiedTabsByWorktree',
@@ -234,6 +245,7 @@ const StructuredAgentSessionPaneOverlayLayer = memo(
             isActive={Boolean(isWorktreeActive && groupActiveTabById.get(tab.groupId) === tab.id)}
             preparingHandoff={preparingHandoff && groupActiveTabById.get(tab.groupId) === tab.id}
             isFocusedGroup={Boolean(
+              focused &&
               isWorktreeActive &&
               groupActiveTabById.get(tab.groupId) === tab.id &&
               tab.groupId === activeGroupId
@@ -247,7 +259,7 @@ const StructuredAgentSessionPaneOverlayLayer = memo(
             key={tab.id}
             tab={tab}
             isActive={isActive(tab)}
-            isFocusedGroup={isActive(tab) && tab.groupId === activeGroupId}
+            isFocusedGroup={focused && isActive(tab) && tab.groupId === activeGroupId}
             hasSplitGroups={groups.length > 1}
             onFocusOwningGroup={focusOwningGroup}
           />

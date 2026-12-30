@@ -32022,6 +32022,22 @@
     "openDiff": "打开差异"
   },
   "bots": {
+    "tiling": {
+      "title": "平铺 Bot 窗口",
+      "selected": "平铺选中的 Bot",
+      "count": "平铺 {{count}} 个 Bot",
+      "single": "返回单窗口",
+      "restore": "还原平铺布局",
+      "swap": "与其他 Bot 交换位置",
+      "drag": "拖动可交换位置，点击可替换 Bot",
+      "choose": "替换 Bot 或交换位置",
+      "replace": "替换此窗口的 Bot",
+      "search": "搜索 Bot…",
+      "noMatch": "没有匹配的 Bot",
+      "noOther": "没有其他可用的 Bot",
+      "remove": "从平铺中移除",
+      "unavailable": "部分 Bot 暂时不可用，请选择其他 Bot 后重试。"
+    },
     "workIntro": {
       "eyebrow": "Bots 新功能",
       "title": "Bots 现在可以不使用工作者智能体",
